@@ -42,5 +42,18 @@ Wrote triage_results.csv
 Wrote rule.txt
 ```
 
-Put your recording link (or screenshots) here, plus one or two sentences about
-what the tool does and what you would improve next.
+## LogHawk demo
+
+LogHawk classified 200 SSH log entries, saved the results as CSV and JSON, and generated a draft Sigma rule from flagged entries. Next, I would add automatic validation for generated Sigma rules.
+
+### 1. Command-line options
+![LogHawk help menu](demo-help.png)
+
+### 2. Live run
+![LogHawk classifies 200 entries and writes three output files](demo-run.png)
+
+### 3. Generated Sigma rule
+![Generated Sigma rule displayed in the terminal](demo-rule.png)
+
+### 4. Offline tests
+![Pytest showing five passing tests](demo-tests.png)

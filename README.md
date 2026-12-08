@@ -1,17 +1,59 @@
-# loghawk
 # LogHawk
 
-LogHawk is a Jupyter notebook that uses Qwen Coder to triage security logs. It assigns each entry a label, a severity score, and a short explanation. It also exports the results to CSV and JSON and generates an experimental Sigma detection rule for review.
+LogHawk uses Qwen Coder to classify SSH log entries as benign, suspicious, or malicious. It exports the results to CSV and JSON and can generate a draft Sigma detection rule from flagged entries.
 
-## How to run
+_Capstone project for IS2083 Advanced Scripting (combines Labs 5 and 6)._
 
-1. Open `Lab6.ipynb` in JupyterLab.
-2. Run the first cell to install the `openai` package.
-3. Run the connection cell and enter your API key in the hidden prompt.
-4. Put your log file in the same folder as the notebook and set `LOG_FILE` to its filename.
-5. Run the batch, export, and detection-rule cells in order. The offline tests can run without a model connection once the parsing functions are loaded.
+## Features
+- Classifies each log entry with a label, a 1&ndash;5 severity, and a reason.
+- Returns validated JSON and falls back safely on bad output.
+- Processes a whole log file in batch, one bad line never stops the run.
+- Generates a detection rule (Sigma, iptables, or regex) from the findings.
+- Treats log text as untrusted input and uses a hardened prompt to resist prompt injection.
+- Ships with offline tests and a CI workflow.
 
-## Output files
+## Requirements
+- Python 3.9 or newer
+- The `openai` package: `pip install -r requirements.txt`
+- Access to an OpenAI-compatible model endpoint (a vLLM server, the class Qwen Coder server, etc.)
 
-- `triage_results.csv` and `triage_results.json` contain the classifications.
-- `detection_rule.txt` contains the generated Sigma rule.
+## Setup
+```
+pip install -r requirements.txt
+export QWEN_BASE_URL="http://your-server:8000/v1"
+export QWEN_API_KEY="your-api-key"
+```
+On Windows PowerShell use `setx` or `$env:QWEN_BASE_URL="..."` instead of `export`.
+
+## Usage
+```
+python logtriage.py --input security_log.txt
+python logtriage.py --input ssh_auth_log.txt --output results.csv --json results.json
+python logtriage.py --input ssh_auth_log.txt --rule sigma --rule-out rule.txt
+```
+See all options with:
+```
+python logtriage.py --help
+```
+
+## Testing
+The tests use a fake model, so they run with no server and no key:
+```
+pip install -r requirements.txt
+python -m pytest
+```
+
+## Static analysis (Semgrep)
+Semgrep reads the code without running it and reports security issues and risky
+patterns (SAST):
+```
+semgrep scan --config auto logtriage.py
+```
+The CI workflow runs both the tests and Semgrep on every push.
+
+## Security notes
+- The API key is read from an environment variable; it is never hard-coded or committed.
+- Log data is treated as untrusted; a hardened prompt resists instructions hidden in the input.
+
+## License
+MIT &mdash; see the `LICENSE` file.
